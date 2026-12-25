@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HTML на GitHub — быстрый гайд</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            brand: {
+              400: '#9c82ff',
+              500: '#7c5cff',
+              600: '#6a3df5',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .step-animate {
+      animation: fadeSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(124, 92, 255, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(124, 92, 255, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(124, 92, 255, 0); }
+    }
+    .hotspot-ring { animation: pulseRing 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+    @keyframes pulseRingGreen {
+      0% { box-shadow: 0 0 0 0 rgba(35, 134, 54, 0.75); }
+      70% { box-shadow: 0 0 0 10px rgba(35, 134, 54, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(35, 134, 54, 0); }
+    }
+    .hotspot-green { animation: pulseRingGreen 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .accordion-item[data-open="true"] .accordion-content { grid-template-rows: 1fr; }
+    .accordion-inner { overflow: hidden; }
+    .accordion-item[data-open="true"] .accordion-chevron { transform: rotate(180deg); }
+
+    .hero-glow {
+      background:
+        radial-gradient(560px circle at 15% 0%, rgba(124, 92, 255, 0.16), transparent 60%),
+        radial-gradient(480px circle at 85% 10%, rgba(16, 185, 129, 0.11), transparent 60%);
+    }
+  </style>
+</head>
+<body class="bg-[#090B10] text-slate-100 min-h-screen selection:bg-brand-500 selection:text-white">
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="flex items-center gap-2 px-4 py-2 rounded-full bg-white text-slate-900 text-xs font-semibold shadow-xl">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+      <span id="toast-text">Скопировано</span>
+    </div>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-[#090B10]/85 border-b border-slate-800/80">
+    <div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-indigo-600 flex items-center justify-center text-white shrink-0">
+          <i data-lucide="globe" class="w-4 h-4"></i>
+        </div>
+        <span class="font-bold text-sm sm:text-base tracking-tight truncate">HTML на GitHub за 5 минут</span>
+      </div>
+
+      <button id="mode-toggle" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200 transition-colors shrink-0">
+        <i id="mode-icon" data-lucide="list" class="w-3.5 h-3.5 text-brand-400"></i>
+        <span id="mode-label">Все шаги</span>
+      </button>
+    </div>
+
+    <div class="h-0.5 bg-slate-800/90 w-full overflow-hidden">
+      <div id="top-progress-bar" class="h-full bg-gradient-to-r from-brand-500 to-emerald-500 transition-all duration-500 ease-out" style="width: 14%"></div>
+    </div>
+  </header>
+
+  <main class="hero-glow">
+    <div class="max-w-3xl mx-auto px-4 pt-6 pb-16">
+
+      <!-- Compact Personalizer -->
+      <section class="mb-5 rounded-2xl bg-[#111520] border border-slate-800 p-3.5 sm:p-4">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+          <div class="flex items-center gap-2 flex-1 min-w-0">
+            <div class="relative flex-1 min-w-0">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs font-mono">@</span>
+              <input
+                id="username-input"
+                type="text"
+                value=""
+                placeholder="твой ник (напр. elikra)"
+                autocomplete="off"
+                spellcheck="false"
+                class="w-full pl-7 pr-3 py-2 rounded-xl bg-[#090B10] border border-slate-700/90 text-xs sm:text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-brand-500 transition-colors"
+              />
+            </div>
+
+            <div class="inline-flex rounded-xl bg-[#090B10] p-0.5 border border-slate-800 shrink-0">
+              <button type="button" data-url-mode="root" class="url-mode-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all bg-slate-800 text-white">
+                Короткая
+              </button>
+              <button type="button" data-url-mode="project" class="url-mode-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all text-slate-400 hover:text-slate-200">
+                С папкой
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0 sm:border-l sm:border-slate-800 sm:pl-3">
+            <code id="live-url-preview" class="text-xs font-mono font-semibold text-brand-400 bg-brand-500/10 px-2.5 py-1.5 rounded-lg border border-brand-500/25 truncate max-w-[230px]">
+              https://tvoy-nik.github.io
+            </code>
+            <button id="copy-live-url" type="button" title="Скопировать ссылку" class="p-2 rounded-lg border border-slate-700 hover:bg-slate-800 text-slate-300 transition-colors">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="project-name-wrap" class="hidden mt-2.5 pt-2.5 border-t border-slate-800/80 flex items-center gap-2">
+          <label for="project-input" class="text-xs text-slate-400 shrink-0">Имя папки:</label>
+          <input
+            id="project-input"
+            type="text"
+            value="my-site"
+            placeholder="my-site"
+            autocomplete="off"
+            spellcheck="false"
+            class="px-2.5 py-1 rounded-lg bg-[#090B10] border border-slate-700 text-xs font-mono text-white w-36 focus:outline-none focus:border-brand-500"
+          />
+        </div>
+      </section>
+
+      <!-- Step Pills -->
+      <nav aria-label="Шаги" class="mb-4">
+        <div class="flex items-center justify-between mb-2 px-0.5">
+          <span id="progress-counter" class="text-[11px] font-semibold text-slate-400">0 / 7</span>
+          <button id="reset-progress" type="button" class="text-[11px] text-slate-500 hover:text-slate-300 transition-colors hidden">
+            Сбросить
+          </button>
+        </div>
+        <div id="step-pills" class="flex items-center flex-wrap gap-1.5">
+          <!-- JS -->
+        </div>
+      </nav>
+
+      <!-- Active Step / All Steps -->
+      <div id="steps-container" class="space-y-4">
+        <!-- JS -->
+      </div>
+
+      <!-- Wizard Controls -->
+      <div id="wizard-controls" class="mt-4 flex items-center justify-between gap-2">
+        <button id="prev-step-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-800 bg-[#111520] hover:bg-slate-800 disabled:opacity-35 disabled:pointer-events-none transition-all">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          Назад
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button id="toggle-done-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-emerald-800/70 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 transition-all">
+            <i data-lucide="check" class="w-4 h-4"></i>
+            <span id="toggle-done-label">Готово</span>
+          </button>
+
+          <button id="next-step-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-brand-600 hover:bg-brand-500 text-white shadow-lg shadow-brand-500/20 transition-all">
+            <span id="next-step-label">Дальше</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Ultra-short FAQ -->
+      <section class="mt-10 pt-6 border-t border-slate-800/80">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Шпаргалка</div>
+        <div class="space-y-2">
+          <div class="accordion-item rounded-xl bg-[#111520] border border-slate-800 overflow-hidden" data-open="false">
+            <button type="button" class="accordion-trigger w-full px-4 py-3 flex items-center justify-between gap-2 text-left hover:bg-slate-800/40 transition-colors">
+              <span class="font-semibold text-xs sm:text-sm">Ошибка 404?</span>
+              <i data-lucide="chevron-down" class="accordion-chevron w-4 h-4 text-slate-500 transition-transform duration-200 shrink-0"></i>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <div class="px-4 pb-3 text-xs sm:text-sm text-slate-400">
+                  1) Подожди 2 мин и обнови (<code class="font-mono text-slate-200">Ctrl+Shift+R</code>). 2) Файл точно <code class="font-mono text-slate-200">index.html</code> маленькими буквами. 3) В <strong>Settings → Pages</strong> выбрано <code class="font-mono text-slate-200">main</code> + нажато <strong>Save</strong>.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item rounded-xl bg-[#111520] border border-slate-800 overflow-hidden" data-open="false">
+            <button type="button" class="accordion-trigger w-full px-4 py-3 flex items-center justify-between gap-2 text-left hover:bg-slate-800/40 transition-colors">
+              <span class="font-semibold text-xs sm:text-sm">Как обновить сайт потом?</span>
+              <i data-lucide="chevron-down" class="accordion-chevron w-4 h-4 text-slate-500 transition-transform duration-200 shrink-0"></i>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <div class="px-4 pb-3 text-xs sm:text-sm text-slate-400">
+                  <strong>Add file → Upload files</strong> → перетащи новый <code class="font-mono text-slate-200">index.html</code> → <strong>Commit changes</strong>. Старый заменится сам.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item rounded-xl bg-[#111520] border border-slate-800 overflow-hidden" data-open="false">
+            <button type="button" class="accordion-trigger w-full px-4 py-3 flex items-center justify-between gap-2 text-left hover:bg-slate-800/40 transition-colors">
+              <span class="font-semibold text-xs sm:text-sm">Есть картинки или CSS рядом?</span>
+              <i data-lucide="chevron-down" class="accordion-chevron w-4 h-4 text-slate-500 transition-transform duration-200 shrink-0"></i>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner">
+                <div class="px-4 pb-3 text-xs sm:text-sm text-slate-400">
+                  Перетащи их вместе с <code class="font-mono text-slate-200">index.html</code> на шаге 5 — главное, чтобы <code class="font-mono text-slate-200">index.html</code> был в корне.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'gh_pages_guide_dark_v2';
+    const state = {
+      currentStep: 0,
+      viewMode: 'wizard',
+      completed: {},
+      username: '',
+      urlMode: 'root',
+      projectName: 'my-site',
+      fileRenamedDemo: false,
+      fileDroppedDemo: false,
+      pagesSavedDemo: false
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (typeof p.currentStep === 'number') state.currentStep = Math.min(6, Math.max(0, p.currentStep));
+          if (p.completed && typeof p.completed === 'object') state.completed = p.completed;
+          if (typeof p.username === 'string') state.username = p.username;
+          if (p.urlMode === 'root' || p.urlMode === 'project') state.urlMode = p.urlMode;
+          if (typeof p.projectName === 'string' && p.projectName.trim()) state.projectName = p.projectName;
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          currentStep: state.currentStep,
+          completed: state.completed,
+          username: state.username,
+          urlMode: state.urlMode,
+          projectName: state.projectName
+        }));
+      } catch (e) {}
+    }
+
+    function sanitizeSlug(str, fallback) {
+      const cleaned = (str || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+      return cleaned || fallback;
+    }
+
+    function getDisplayUser() { return sanitizeSlug(state.username, 'tvoy-nik'); }
+    function getRepoName() {
+      return state.urlMode === 'root' ? `${getDisplayUser()}.github.io` : sanitizeSlug(state.projectName, 'my-site');
+    }
+    function getFinalUrl() {
+      const user = getDisplayUser();
+      return state.urlMode === 'root' ? `https://${user}.github.io` : `https://${user}.github.io/${sanitizeSlug(state.projectName, 'my-site')}`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const text = document.getElementById('toast-text');
+      if (!toast || !text) return;
+      text.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2000);
+    }
+
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label || 'Скопировано!')).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label || 'Скопировано!');
+      } catch (e) {
+        showToast('Скопируй вручную');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function fireConfetti() {
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 80,
+          spread: 68,
+          origin: { y: 0.65 },
+          colors: ['#7c5cff', '#10b981', '#f59e0b', '#ec4899', '#38bdf8']
+        });
+      }
+    }
+
+    const STEPS = [
+      {
+        shortTitle: 'Файл',
+        title: 'Назови файл index.html',
+        action: () => `
+          Переименуй свой HTML-файл в
+          <button type="button" data-copy="index.html" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-brand-500/15 text-brand-400 font-mono text-xs sm:text-sm font-semibold border border-brand-500/30 hover:bg-brand-500/25 transition-colors">
+            index.html <i data-lucide="copy" class="w-3 h-3"></i>
+          </button>
+          (маленькими буквами).
+        `,
+        mockup: () => `
+          <div class="rounded-xl bg-[#0D1117] border border-slate-800 p-4 text-slate-200">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#161B22] rounded-xl p-3.5 border border-slate-800">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg ${state.fileRenamedDemo ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-amber-500/15 text-amber-400 border-amber-500/30'} border flex items-center justify-center transition-colors">
+                  <i data-lucide="file-code-2" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <div class="font-mono text-sm font-semibold ${state.fileRenamedDemo ? 'text-emerald-400' : 'text-amber-300'}">
+                    ${state.fileRenamedDemo ? 'index.html' : 'site.html'}
+                  </div>
+                  <div class="text-xs text-slate-400">
+                    ${state.fileRenamedDemo ? 'Правильно — откроется сразу' : 'С другим именем будет 404'}
+                  </div>
+                </div>
+              </div>
+              <button type="button" id="demo-rename-btn" class="px-3.5 py-2 rounded-lg text-xs font-semibold transition-all shrink-0 ${state.fileRenamedDemo ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-brand-600 hover:bg-brand-500 text-white hotspot-ring'}">
+                ${state.fileRenamedDemo ? '✓ index.html' : 'Переименовать'}
+              </button>
+            </div>
+          </div>
+        `
+      },
+      {
+        shortTitle: 'Вход',
+        title: 'Войди на GitHub через Gmail',
+        action: () => `
+          Открой <a href="https://github.com/signup" target="_blank" rel="noopener noreferrer" class="text-brand-400 font-semibold underline underline-offset-2">github.com</a> → <strong>Continue with Google</strong> → выбери ник латиницей (он пойдёт в ссылку).
+        `,
+        mockup: () => `
+          <div class="rounded-xl bg-[#0D1117] border border-slate-800 p-4 sm:p-5 text-slate-200">
+            <div class="max-w-xs mx-auto space-y-3">
+              <div class="flex items-center justify-center gap-2 text-sm font-semibold text-white">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                Sign in to GitHub
+              </div>
+              <div class="relative">
+                <a href="https://github.com/login" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 rounded-lg bg-white text-slate-900 font-semibold text-sm hover:bg-slate-100 transition-colors hotspot-ring">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/><path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/><path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+                  Continue with Google
+                </a>
+                <span class="absolute -right-2 -top-2.5 px-2 py-0.5 rounded-full bg-brand-600 text-white text-[10px] font-bold">Жми</span>
+              </div>
+              <div class="text-center text-[11px] text-slate-500">Вопросы после входа → <strong>Skip personalization</strong></div>
+            </div>
+          </div>
+        `
+      },
+      {
+        shortTitle: 'Новый репо',
+        title: 'Нажми «+» → New repository',
+        action: () => `
+          Справа сверху нажми <strong>+</strong> → <strong>New repository</strong> (или сразу <a href="https://github.com/new" target="_blank" rel="noopener noreferrer" class="text-brand-400 font-mono text-xs underline">github.com/new</a>).
+        `,
+        mockup: () => `
+          <div class="rounded-xl bg-[#0D1117] border border-slate-800 overflow-hidden text-slate-200">
+            <div class="bg-[#010409] border-b border-slate-800 px-3.5 py-2 flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-300">GitHub · Dashboard</span>
+              <div class="flex items-center gap-2">
+                <div class="px-2 py-0.5 rounded-md border border-brand-400 bg-brand-500/20 text-white text-xs font-bold flex items-center gap-0.5 hotspot-ring">
+                  + <i data-lucide="chevron-down" class="w-3 h-3"></i>
+                </div>
+                <div class="w-6 h-6 rounded-full bg-gradient-to-tr from-pink-400 to-brand-500 flex items-center justify-center text-[10px] font-bold text-white">
+                  ${getDisplayUser().slice(0, 1).toUpperCase()}
+                </div>
+              </div>
+            </div>
+            <div class="p-3.5 flex justify-end">
+              <div class="w-52 rounded-xl bg-[#161B22] border border-slate-700 p-1.5 space-y-1">
+                <a href="https://github.com/new" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between px-2.5 py-2 rounded-lg bg-brand-600/25 border border-brand-500/60 text-white text-xs font-semibold hover:bg-brand-600/35 transition-colors">
+                  <span class="flex items-center gap-2"><i data-lucide="book-marked" class="w-3.5 h-3.5 text-brand-400"></i> New repository</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-brand-600">Жми</span>
+                </a>
+                <div class="px-2.5 py-1 text-[11px] text-slate-500">Import repository</div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        shortTitle: 'Имя и Public',
+        title: 'Впиши имя и жми Create repository',
+        action: () => `
+          В <strong>Repository name</strong> вставь
+          <button type="button" data-copy="${getRepoName()}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-brand-500/15 text-brand-400 font-mono text-xs sm:text-sm font-semibold border border-brand-500/30 hover:bg-brand-500/25 transition-colors">
+            ${getRepoName()} <i data-lucide="copy" class="w-3 h-3"></i>
+          </button>
+          · оставь <strong>Public</strong> · нажми <strong>Create repository</strong>.
+        `,
+        mockup: () => `
+          <div class="rounded-xl bg-[#0D1117] border border-slate-800 p-4 text-slate-200 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-end gap-2">
+              <div>
+                <div class="text-[11px] text-slate-500 mb-1">Owner *</div>
+                <div class="px-2.5 py-1.5 rounded-lg bg-[#161B22] border border-slate-700 text-xs font-semibold">${getDisplayUser()}</div>
+              </div>
+              <span class="hidden sm:inline pb-1.5 text-slate-600">/</span>
+              <div class="flex-1">
+                <div class="text-[11px] text-slate-500 mb-1 flex justify-between">
+                  <span>Repository name *</span>
+                  <span class="text-emerald-400 text-[10px]">✓ ok</span>
+                </div>
+                <div class="px-2.5 py-1.5 rounded-lg bg-[#161B22] border-2 border-brand-500 text-xs font-mono text-white flex items-center justify-between gap-2">
+                  <span class="truncate">${getRepoName()}</span>
+                  <button type="button" data-copy="${getRepoName()}" class="text-[10px] px-2 py-0.5 rounded bg-brand-600 hover:bg-brand-500 text-white font-sans font-semibold shrink-0">Копировать</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-[#161B22] border border-slate-800 text-xs">
+              <span class="text-slate-400">Visibility</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-semibold">Public</span>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[11px] text-slate-500">Остальное не трогай</span>
+              <span class="px-3.5 py-1.5 rounded-lg bg-[#238636] text-white text-xs font-semibold hotspot-green">Create repository</span>
+            </div>
+          </div>
+        `
+      },
+      {
+        shortTitle: 'Загрузка',
+        title: 'Перетащи index.html и нажми Commit',
+        action: () => `
+          Нажми синюю ссылку <strong>uploading an existing file</strong> → перетащи <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-slate-800 text-slate-200">index.html</code> → внизу <strong>Commit changes</strong>.
+        `,
+        mockup: () => `
+          <div class="rounded-xl bg-[#0D1117] border border-slate-800 p-4 text-slate-200 space-y-3">
+            <div class="text-xs text-slate-400 bg-[#161B22] px-3 py-2 rounded-lg border border-slate-800">
+              Get started by <span class="text-[#58A6FF] font-semibold underline underline-offset-2">uploading an existing file</span>
+            </div>
+            <div id="demo-dropzone" class="rounded-xl border-2 border-dashed ${state.fileDroppedDemo ? 'border-emerald-500/60 bg-emerald-500/5' : 'border-slate-700 bg-[#161B22]/70 hover:border-brand-500/60'} p-5 text-center transition-all cursor-pointer">
+              ${state.fileDroppedDemo ? `
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#0D1117] border border-emerald-500/40 text-emerald-300 font-mono text-xs font-semibold">
+                  <i data-lucide="file-check-2" class="w-4 h-4"></i> index.html
+                </div>
+              ` : `
+                <i data-lucide="upload-cloud" class="w-6 h-6 text-slate-400 mx-auto mb-1.5"></i>
+                <div class="text-xs font-semibold text-slate-200">Drag files here (нажми для примера)</div>
+              `}
+            </div>
+            <div class="flex justify-end">
+              <span class="px-3.5 py-1.5 rounded-lg bg-[#238636] text-white text-xs font-semibold ${state.fileDroppedDemo ? 'hotspot-green' : 'opacity-80'}">Commit changes</span>
+            </div>
+          </div>
+        `
+      },
+      {
+        shortTitle: 'Pages',
+        title: 'Включи сайт в Settings → Pages',
+        action: () => `
+          Вкладка <strong>Settings</strong> → слева <strong>Pages</strong> → в Branch выбери <strong>main</strong> + <strong>/ (root)</strong> → <strong>Save</strong>.
+        `,
+        mockup: () => `
+          <div class="rounded-xl bg-[#0D1117] border border-slate-800 overflow-hidden text-slate-200">
+            <div class="bg-[#010409] border-b border-slate-800 px-3 pt-2 flex items-center gap-2 text-xs">
+              <span class="px-2 py-1 text-slate-500">Code</span>
+              <span class="px-2 py-1 text-slate-500">Actions</span>
+              <span class="px-2 py-1 text-white font-semibold border-b-2 border-[#F78166] flex items-center gap-1">
+                <i data-lucide="settings" class="w-3 h-3"></i> Settings
+              </span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12">
+              <div class="sm:col-span-4 border-b sm:border-b-0 sm:border-r border-slate-800 p-2.5 text-xs space-y-1">
+                <div class="px-2 py-1 text-slate-500">General</div>
+                <div class="px-2 py-1 rounded bg-brand-600/20 border-l-2 border-brand-400 text-white font-semibold">Pages ←</div>
+              </div>
+              <div class="sm:col-span-8 p-3.5 space-y-2">
+                <div class="text-[11px] text-slate-400">Branch</div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-1 rounded bg-[#21262D] border border-brand-500/70 text-xs font-mono text-white">main ▾</span>
+                  <span class="px-2.5 py-1 rounded bg-[#21262D] border border-slate-700 text-xs font-mono text-slate-300">/ (root) ▾</span>
+                  <button type="button" id="demo-save-pages" class="px-3 py-1 rounded text-xs font-semibold ${state.pagesSavedDemo ? 'bg-emerald-600 text-white' : 'bg-[#238636] hover:bg-[#2ea043] text-white hotspot-green'}">
+                    ${state.pagesSavedDemo ? '✓ Saved' : 'Save'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        shortTitle: 'Готово',
+        title: 'Жди 1–2 минуты и открывай ссылку',
+        action: () => `
+          Обнови страницу <strong>Pages</strong> (F5) — сверху появится зелёная плашка с кнопкой <strong>Visit site</strong>.
+        `,
+        mockup: () => `
+          <div class="rounded-xl bg-[#0D1117] border border-emerald-500/40 p-4 text-slate-200 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl bg-[#161B22] border border-emerald-500/30 p-3.5">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold mb-0.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Your site is live at
+                </div>
+                <div class="font-mono text-sm font-bold text-[#58A6FF] truncate">${getFinalUrl()}</div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" data-copy="${getFinalUrl()}" class="px-2.5 py-1.5 rounded-lg bg-[#21262D] hover:bg-slate-700 border border-slate-700 text-xs font-semibold">Копировать</button>
+                <a href="${getFinalUrl()}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-[#238636] hover:bg-[#2ea043] text-white text-xs font-semibold inline-flex items-center gap-1">
+                  Visit site <i data-lucide="external-link" class="w-3 h-3"></i>
+                </a>
+              </div>
+            </div>
+
+            <button type="button" id="celebrate-btn" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-emerald-500 hover:from-brand-500 hover:to-emerald-400 text-white text-xs sm:text-sm font-bold transition-all active:scale-[0.99]">
+              <i data-lucide="party-popper" class="w-4 h-4"></i>
+              Готово, сайт открылся!
+            </button>
+          </div>
+        `
+      }
+    ];
+
+    function updateHeaderProgress() {
+      const doneCount = Object.values(state.completed).filter(Boolean).length;
+      const counter = document.getElementById('progress-counter');
+      const bar = document.getElementById('top-progress-bar');
+      const resetBtn = document.getElementById('reset-progress');
+
+      if (counter) counter.textContent = `${doneCount} / ${STEPS.length}`;
+      if (bar) {
+        const pct = doneCount > 0 ? Math.round((doneCount / STEPS.length) * 100) : Math.round(((state.currentStep + 1) / STEPS.length) * 100);
+        bar.style.width = `${Math.max(12, pct)}%`;
+      }
+      if (resetBtn) resetBtn.classList.toggle('hidden', doneCount === 0);
+    }
+
+    function updateLivePreview() {
+      const urlEl = document.getElementById('live-url-preview');
+      if (urlEl) urlEl.textContent = getFinalUrl();
+      const projectWrap = document.getElementById('project-name-wrap');
+      if (projectWrap) projectWrap.classList.toggle('hidden', state.urlMode !== 'project');
+
+      document.querySelectorAll('.url-mode-btn').forEach(btn => {
+        const active = btn.dataset.urlMode === state.urlMode;
+        btn.className = active
+          ? 'url-mode-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all bg-slate-800 text-white'
+          : 'url-mode-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-all text-slate-400 hover:text-slate-200';
+      });
+    }
+
+    function renderPills() {
+      const pillsEl = document.getElementById('step-pills');
+      if (!pillsEl) return;
+      pillsEl.innerHTML = STEPS.map((step, idx) => {
+        const isDone = !!state.completed[idx];
+        const isCurrent = state.viewMode === 'wizard' && state.currentStep === idx;
+        let classes = 'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ';
+        if (isCurrent) {
+          classes += 'bg-brand-600 text-white border-brand-500 shadow-md shadow-brand-500/20';
+        } else if (isDone) {
+          classes += 'bg-emerald-500/10 text-emerald-300 border-emerald-800/70 hover:bg-emerald-500/20';
+        } else {
+          classes += 'bg-[#111520] text-slate-300 border-slate-800 hover:border-slate-600';
+        }
+        return `
+          <button type="button" data-go-step="${idx}" class="${classes}">
+            <span class="w-4 h-4 rounded-full inline-flex items-center justify-center text-[10px] font-bold ${isCurrent ? 'bg-white/20 text-white' : isDone ? 'bg-emerald-500 text-white' : 'bg-slate-800 text-slate-400'}">
+              ${isDone ? '✓' : idx + 1}
+            </span>
+            <span>${step.shortTitle}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderStepCard(step, idx) {
+      const isDone = !!state.completed[idx];
+      return `
+        <article id="step-card-${idx}" class="step-animate rounded-2xl bg-[#111520] border ${isDone ? 'border-emerald-700/70' : 'border-slate-800'} p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-8 h-8 rounded-xl ${isDone ? 'bg-emerald-500' : 'bg-brand-600'} text-white flex items-center justify-center font-extrabold text-sm shrink-0">
+                ${isDone ? '<i data-lucide="check" class="w-4 h-4"></i>' : idx + 1}
+              </div>
+              <h2 class="text-base sm:text-lg font-bold text-white truncate">${step.title}</h2>
+            </div>
+
+            ${state.viewMode === 'all' ? `
+              <button type="button" data-toggle-step="${idx}" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ${isDone ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-emerald-500'}">
+                ${isDone ? '✓ Готово' : 'Готово'}
+              </button>
+            ` : ''}
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-3.5">${step.action()}</p>
+
+          <div>${step.mockup()}</div>
+        </article>
+      `;
+    }
+
+    function renderSteps() {
+      const container = document.getElementById('steps-container');
+      const controls = document.getElementById('wizard-controls');
+      if (!container) return;
+
+      if (state.viewMode === 'wizard') {
+        container.innerHTML = renderStepCard(STEPS[state.currentStep], state.currentStep);
+        if (controls) controls.classList.remove('hidden');
+
+        const prevBtn = document.getElementById('prev-step-btn');
+        const nextLabel = document.getElementById('next-step-label');
+        const doneLabel = document.getElementById('toggle-done-label');
+        const doneBtn = document.getElementById('toggle-done-btn');
+
+        if (prevBtn) prevBtn.disabled = state.currentStep === 0;
+        if (nextLabel) nextLabel.textContent = state.currentStep === STEPS.length - 1 ? 'Финиш' : 'Дальше';
+
+        const isDone = !!state.completed[state.currentStep];
+        if (doneLabel) doneLabel.textContent = isDone ? 'Сделано' : 'Готово';
+        if (doneBtn) {
+          doneBtn.className = isDone
+            ? 'inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-emerald-500 bg-emerald-500 text-white hover:bg-emerald-600 transition-all'
+            : 'inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-emerald-800/70 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 transition-all';
+        }
+      } else {
+        container.innerHTML = STEPS.map((step, idx) => renderStepCard(step, idx)).join('');
+        if (controls) controls.classList.add('hidden');
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+      bindDynamicStepEvents();
+    }
+
+    function bindDynamicStepEvents() {
+      document.querySelectorAll('#steps-container [data-copy]').forEach(btn => {
+        btn.addEventListener('click', () => copyText(btn.dataset.copy, `Скопировано: ${btn.dataset.copy}`));
+      });
+
+      document.querySelectorAll('[data-toggle-step]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.toggleStep);
+          state.completed[idx] = !state.completed[idx];
+          saveState();
+          renderAll();
+          if (Object.values(state.completed).filter(Boolean).length === STEPS.length) {
+            fireConfetti();
+            showToast('Всё готово!');
+          }
+        });
+      });
+
+      const renameBtn = document.getElementById('demo-rename-btn');
+      if (renameBtn) {
+        renameBtn.addEventListener('click', () => {
+          state.fileRenamedDemo = !state.fileRenamedDemo;
+          renderSteps();
+        });
+      }
+
+      const dropzone = document.getElementById('demo-dropzone');
+      if (dropzone) {
+        dropzone.addEventListener('click', () => {
+          state.fileDroppedDemo = !state.fileDroppedDemo;
+          renderSteps();
+        });
+      }
+
+      const savePagesBtn = document.getElementById('demo-save-pages');
+      if (savePagesBtn) {
+        savePagesBtn.addEventListener('click', () => {
+          state.pagesSavedDemo = true;
+          renderSteps();
+          showToast('Сохранено!');
+        });
+      }
+
+      const celebrateBtn = document.getElementById('celebrate-btn');
+      if (celebrateBtn) {
+        celebrateBtn.addEventListener('click', () => {
+          for (let i = 0; i < STEPS.length; i++) state.completed[i] = true;
+          saveState();
+          renderAll();
+          fireConfetti();
+          showToast('Сайт в интернете!');
+        });
+      }
+    }
+
+    function renderAll() {
+      updateLivePreview();
+      updateHeaderProgress();
+      renderPills();
+      renderSteps();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+
+      const usernameInput = document.getElementById('username-input');
+      const projectInput = document.getElementById('project-input');
+      if (usernameInput) usernameInput.value = state.username;
+      if (projectInput) projectInput.value = state.projectName;
+
+      renderAll();
+
+      if (usernameInput) {
+        usernameInput.addEventListener('input', (e) => {
+          state.username = e.target.value;
+          saveState();
+          updateLivePreview();
+          renderSteps();
+        });
+      }
+
+      if (projectInput) {
+        projectInput.addEventListener('input', (e) => {
+          state.projectName = e.target.value || 'my-site';
+          saveState();
+          updateLivePreview();
+          renderSteps();
+        });
+      }
+
+      document.querySelectorAll('.url-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.urlMode = btn.dataset.urlMode;
+          saveState();
+          updateLivePreview();
+          renderSteps();
+        });
+      });
+
+      const copyLiveBtn = document.getElementById('copy-live-url');
+      if (copyLiveBtn) {
+        copyLiveBtn.addEventListener('click', () => copyText(getFinalUrl(), 'Ссылка скопирована!'));
+      }
+
+      const pillsEl = document.getElementById('step-pills');
+      if (pillsEl) {
+        pillsEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-go-step]');
+          if (!btn) return;
+          const idx = Number(btn.dataset.goStep);
+          if (state.viewMode === 'wizard') {
+            state.currentStep = idx;
+            saveState();
+            renderAll();
+          } else {
+            const card = document.getElementById(`step-card-${idx}`);
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      }
+
+      document.getElementById('prev-step-btn').addEventListener('click', () => {
+        if (state.currentStep > 0) {
+          state.currentStep--;
+          saveState();
+          renderAll();
+        }
+      });
+
+      document.getElementById('next-step-btn').addEventListener('click', () => {
+        state.completed[state.currentStep] = true;
+        if (state.currentStep < STEPS.length - 1) {
+          state.currentStep++;
+          saveState();
+          renderAll();
+        } else {
+          saveState();
+          renderAll();
+          fireConfetti();
+          showToast('Готово!');
+        }
+      });
+
+      document.getElementById('toggle-done-btn').addEventListener('click', () => {
+        state.completed[state.currentStep] = !state.completed[state.currentStep];
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('reset-progress').addEventListener('click', () => {
+        state.completed = {};
+        state.currentStep = 0;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('mode-toggle').addEventListener('click', () => {
+        state.viewMode = state.viewMode === 'wizard' ? 'all' : 'wizard';
+        const label = document.getElementById('mode-label');
+        const icon = document.getElementById('mode-icon');
+        if (label) label.textContent = state.viewMode === 'wizard' ? 'Все шаги' : 'По одному';
+        if (icon) icon.setAttribute('data-lucide', state.viewMode === 'wizard' ? 'list' : 'layers');
+        renderAll();
+      });
+
+      document.querySelectorAll('.accordion-trigger').forEach(trigger => {
+        trigger.addEventListener('click', () => {
+          const item = trigger.closest('.accordion-item');
+          item.setAttribute('data-open', item.getAttribute('data-open') === 'true' ? 'false' : 'true');
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (state.viewMode !== 'wizard') return;
+        if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        if (e.key === 'ArrowRight' && state.currentStep < STEPS.length - 1) {
+          state.currentStep++;
+          saveState();
+          renderAll();
+        } else if (e.key === 'ArrowLeft' && state.currentStep > 0) {
+          state.currentStep--;
+          saveState();
+          renderAll();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
